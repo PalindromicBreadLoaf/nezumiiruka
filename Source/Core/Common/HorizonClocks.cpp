@@ -315,6 +315,12 @@ std::vector<u32> GetClockRates(ClockDomain domain)
 
 void SetClockOverride(ClockDomain domain, u32 hz)
 {
+  if (domain == ClockDomain::Cpu && hz != 0 && hz < MIN_CPU_OVERRIDE_HZ)
+  {
+    WARN_LOG_FMT(COMMON, "Ignoring CPU clock override {}", hz);
+    hz = 0;
+  }
+
   std::lock_guard lock(s_clock_mutex);
   if (hz == 0 && s_clocks.domains[static_cast<size_t>(domain)].override_hz == 0)
     return;

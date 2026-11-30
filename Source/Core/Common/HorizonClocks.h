@@ -38,6 +38,8 @@ enum class ClockDomain
   Count,
 };
 
+constexpr u32 MIN_CPU_OVERRIDE_HZ = 599'950'000;
+
 std::vector<u32> GetClockRates(ClockDomain domain);
 
 void SetClockOverride(ClockDomain domain, u32 hz);

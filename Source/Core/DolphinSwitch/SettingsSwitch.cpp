@@ -180,6 +180,11 @@ std::vector<std::pair<std::string, u32>> GetClockOverrideChoices(size_t domain)
   std::vector<std::pair<std::string, u32>> choices{{"System", 0}};
   for (const u32 hz : rates)
   {
+    if (domain == static_cast<size_t>(Common::HorizonClocks::ClockDomain::Cpu) &&
+        hz < Common::HorizonClocks::MIN_CPU_OVERRIDE_HZ)
+    {
+      continue;
+    }
     const u32 tenths = (hz + 50'000) / 100'000;
     choices.emplace_back(tenths % 10 == 0 ? fmt::format("{} MHz", tenths / 10) :
                                             fmt::format("{}.{} MHz", tenths / 10, tenths % 10),
