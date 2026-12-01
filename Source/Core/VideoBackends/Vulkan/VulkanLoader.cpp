@@ -7,14 +7,11 @@
 #if defined(ANDROID)
 #include <adrenotools/driver.h>
 #include <dlfcn.h>
+#elif defined(__SWITCH2__)
+#include <dlfcn.h>
 #endif
 
-#if defined(__SWITCH2__)
-// This is the OunceVK entry point.
-extern "C" VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL
-ouncevk_vkGetInstanceProcAddr(VkInstance instance, const char* name);
-#define vk_icdGetInstanceProcAddr ouncevk_vkGetInstanceProcAddr
-#elif defined(__SWITCH__)
+#if defined(__SWITCH__) && !defined(__SWITCH2__)
 #include <cstdlib>
 
 // NXVK is whole-archive linked into the NRO. There is no loader and no library to open.
@@ -53,7 +50,7 @@ static void ResetVulkanLibraryFunctionPointers()
 }
 
 #if defined(__SWITCH__)
-static bool BindNXVKEntryPoints()
+static bool BindDriverEntryPoints(PFN_vkGetInstanceProcAddr get_instance_proc_addr)
 {
 #ifndef __SWITCH2__
   // NVK refuses to create a device without this.
@@ -67,15 +64,16 @@ static bool BindNXVKEntryPoints()
   bool required_functions_missing = false;
   auto Bind = [&](auto& function, const char* name, bool is_required) {
     function = reinterpret_cast<std::remove_reference_t<decltype(function)>>(
-        vk_icdGetInstanceProcAddr(VK_NULL_HANDLE, name));
+        get_instance_proc_addr(VK_NULL_HANDLE, name));
     if (!function && is_required)
     {
-      ERROR_LOG_FMT(HOST_GPU, "Vulkan: NXVK does not provide required module function {}", name);
+      ERROR_LOG_FMT(HOST_GPU, "Vulkan: the driver does not provide required module function {}",
+                    name);
       required_functions_missing = true;
     }
   };
 
-  vkGetInstanceProcAddr = &vk_icdGetInstanceProcAddr;
+  vkGetInstanceProcAddr = get_instance_proc_addr;
 
   // A null instance resolves the global entrypoints and nothing else, so vkGetDeviceProcAddr is
   // left for LoadVulkanInstanceFunctions.
@@ -92,10 +90,13 @@ static bool BindNXVKEntryPoints()
 
   return true;
 }
-#else
+#endif
 
+#if !defined(__SWITCH__) || defined(__SWITCH2__)
 static Common::DynamicLibrary s_vulkan_module;
+#endif
 
+#if !defined(__SWITCH__)
 static bool OpenVulkanLibrary(bool force_system_library)
 {
 #if defined(__APPLE__)
@@ -150,8 +151,22 @@ static bool OpenVulkanLibrary(bool force_system_library)
 
 bool LoadVulkanLibrary(bool force_system_library)
 {
-#if defined(__SWITCH__)
-  return BindNXVKEntryPoints();
+#if defined(__SWITCH2__)
+  if (!s_vulkan_module.IsOpen() && !s_vulkan_module.Open("libouncevk.so.1"))
+  {
+    ERROR_LOG_FMT(HOST_GPU, "Vulkan: could not open libouncevk.so.1: {}", dlerror());
+    return false;
+  }
+
+  PFN_vkGetInstanceProcAddr get_instance_proc_addr = nullptr;
+  if (!s_vulkan_module.GetSymbol("vkGetInstanceProcAddr", &get_instance_proc_addr))
+  {
+    ERROR_LOG_FMT(HOST_GPU, "Vulkan: libouncevk.so.1 has no vkGetInstanceProcAddr");
+    return false;
+  }
+  return BindDriverEntryPoints(get_instance_proc_addr);
+#elif defined(__SWITCH__)
+  return BindDriverEntryPoints(&vk_icdGetInstanceProcAddr);
 #else
   if (!s_vulkan_module.IsOpen() && !OpenVulkanLibrary(force_system_library))
     return false;

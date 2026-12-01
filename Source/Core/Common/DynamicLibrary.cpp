@@ -9,7 +9,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
-#elif !defined(__SWITCH__)
+#elif !defined(__SWITCH__) || defined(__SWITCH2__)
 #include <dlfcn.h>
 #endif
 
@@ -81,7 +81,7 @@ bool DynamicLibrary::Open(const char* filename)
 {
 #ifdef _WIN32
   m_handle = reinterpret_cast<void*>(LoadLibraryA(filename));
-#elif defined(__SWITCH__)
+#elif defined(__SWITCH__) && !defined(__SWITCH2__)
   // There is nothing to load at runtime.
   m_handle = nullptr;
 #else
@@ -97,7 +97,7 @@ void DynamicLibrary::Close()
 
 #ifdef _WIN32
   FreeLibrary(static_cast<HMODULE>(m_handle));
-#elif !defined(__SWITCH__)
+#elif !defined(__SWITCH__) || defined(__SWITCH2__)
   dlclose(m_handle);
 #endif
   m_handle = nullptr;
@@ -107,7 +107,7 @@ void* DynamicLibrary::GetSymbolAddress(const char* name) const
 {
 #ifdef _WIN32
   return reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(m_handle), name));
-#elif defined(__SWITCH__)
+#elif defined(__SWITCH__) && !defined(__SWITCH2__)
   return nullptr;
 #else
   return reinterpret_cast<void*>(dlsym(m_handle, name));
