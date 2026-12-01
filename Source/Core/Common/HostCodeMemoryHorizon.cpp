@@ -12,7 +12,7 @@
 
 #ifdef __SWITCH2__
 extern "C" {
-#include <ouncehen.h>
+#include <kaihen.h>
 }
 #endif
 
@@ -100,7 +100,7 @@ bool Init()
 
   NOTICE_LOG_FMT(COMMON, "Host code memory: {} MiB at {} (rw {}), delta {:#x}{}",
                  ARENA_SIZE / 0x100000, fmt::ptr(rx), fmt::ptr(rw), g_rw_delta,
-                 s_publish ? ", published through OunceHEN" : "");
+                 s_publish ? ", published through kaiHEN" : "");
   return true;
 }
 
@@ -210,8 +210,8 @@ void FlushCode(const u8* rx_start, std::size_t size)
 #ifdef __SWITCH2__
   if (s_publish)
   {
-    const OuncehenJitRange range{static_cast<u64>(rx_start - s_rx), size};
-    const Result result = ouncehenJitPublishRanges(&s_jit, &range, 1);
+    const KaihenJitRange range{static_cast<u64>(rx_start - s_rx), size};
+    const Result result = kaihenJitPublishRanges(&s_jit, &range, 1);
     if (R_FAILED(result))
     {
       ERROR_LOG_FMT(COMMON, "Publishing {} bytes of host code at {} failed: {:#010x}", size,
