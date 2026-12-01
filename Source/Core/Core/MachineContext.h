@@ -137,7 +137,7 @@ typedef mcontext_t SContext;
 #error No context definition for architecture
 #endif
 #elif defined(__SWITCH__)
-#include <switch.h>
+#include <switch/arm/thread_context.h>
 // libnx's BIT(n) macro collides with Arm64Emitter's BIT instruction emitter.
 #undef BIT
 typedef ThreadExceptionDump SContext;

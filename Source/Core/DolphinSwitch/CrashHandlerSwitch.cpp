@@ -180,7 +180,7 @@ void DumpStack(DumpWriter& out, u64 stack_pointer, u64 module_base, u64 module_e
 }
 }  // namespace
 
-extern "C" void _start();
+extern "C" char __start__[];
 extern "C" char __end__[];
 
 extern "C" void __libnx_exception_handler(ThreadExceptionDump* ctx);
@@ -225,7 +225,7 @@ extern "C" void __libnx_exception_handler(ThreadExceptionDump* ctx)
     }
   }
 
-  const u64 module_base = reinterpret_cast<u64>(&_start);
+  const u64 module_base = reinterpret_cast<u64>(__start__);
   const u64 module_end = reinterpret_cast<u64>(__end__);
   out.Printf("build id %s\n", Common::HorizonBuildId::GetHex().data());
   out.Printf("module base %016lx\n", module_base);
@@ -269,7 +269,7 @@ extern "C" void abort()
   const int fd = open(CRASH_LOG_PATH, O_WRONLY | O_CREAT | O_TRUNC, 0666);
   DumpWriter out(fd);
 
-  const u64 module_base = reinterpret_cast<u64>(&_start);
+  const u64 module_base = reinterpret_cast<u64>(__start__);
   const u64 caller = reinterpret_cast<u64>(__builtin_return_address(0));
 
   out.Printf("nezumiiruka aborted. Something called abort().\n");

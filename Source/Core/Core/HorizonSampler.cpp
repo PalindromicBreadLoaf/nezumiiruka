@@ -59,7 +59,7 @@
 #include "VideoCommon/VertexLoaderManager.h"
 #include "VideoCommon/VideoConfig.h"
 
-extern "C" void _start();
+extern "C" char __start__[];
 extern "C" char __end__[];
 
 namespace Core::HorizonSampler
@@ -1318,7 +1318,7 @@ void Start(Core::System& system, double seconds, std::string host_description)
 
   s_capture = {};
   s_capture.seconds = seconds;
-  s_capture.module_start = reinterpret_cast<uintptr_t>(&_start);
+  s_capture.module_start = reinterpret_cast<uintptr_t>(__start__);
   s_capture.module_end = reinterpret_cast<uintptr_t>(__end__);
   s_capture.ppc_state = &system.GetPPCState();
   s_capture.global_timer = &system.GetCoreTiming().GetGlobals().global_timer;
