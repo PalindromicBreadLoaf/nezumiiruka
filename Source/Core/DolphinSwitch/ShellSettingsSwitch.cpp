@@ -1657,6 +1657,10 @@ void BuildAbout(PageBuilder& page)
   page.Info("Build ID", Common::HorizonBuildId::GetHex().data());
 
   page.Header("Updates");
+#ifdef __SWITCH2__
+  page.Action("Release notes", UpdaterSwitch::GetCurrentVersion(), [] { ShowReleaseNotes(); });
+  page.Note("Updates are installed via hpak.");
+#else
   page.Action("Check for updates", "", [] { CheckForUpdates(); });
   page.Action("Release notes", UpdaterSwitch::GetCurrentVersion(), [] { ShowReleaseNotes(); });
   page.Toggle("Check for updates on startup", Config::SWITCH_CHECK_FOR_UPDATES);
@@ -1669,6 +1673,7 @@ void BuildAbout(PageBuilder& page)
   page.Note(fmt::format("The Vulkan build adds the Vulkan video backend alongside {0}. {0} is "
                         "more performant and is what should be used unless an issue is found.",
                         Deko3D::BACKEND_NAME));
+#endif
 
   page.Header("System");
   SetSysFirmwareVersion firmware;

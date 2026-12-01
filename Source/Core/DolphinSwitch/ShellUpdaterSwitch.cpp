@@ -367,8 +367,10 @@ void StartUpdaterOnLaunch()
       ShowUpdatedFrom(previous);
   }
 
+#ifndef __SWITCH2__
   if (Config::Get(Config::SWITCH_CHECK_FOR_UPDATES))
     StartCheck(CheckKind::Silent);
+#endif
 }
 
 void CheckForUpdates()

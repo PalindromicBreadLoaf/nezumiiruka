@@ -121,3 +121,13 @@ nx_create_nro(nezumiiruka
   NACP "${CMAKE_CURRENT_BINARY_DIR}/nezumiiruka.nacp"
   ROMFS nezumiiruka_romfs
 )
+
+if(NEZUMIIRUKA_OUNCE)
+  add_custom_command(TARGET nezumiiruka_nro POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -DVERSION=${NEZUMIIRUKA_VERSION} -DVULKAN=${ENABLE_VULKAN}
+            "-DDEKO3D_DEBUG=$<OR:$<BOOL:${NEZUMIIRUKA_DEKO3D_DEBUG}>,$<CONFIG:Debug>>"
+            -DICON=${CMAKE_CURRENT_SOURCE_DIR}/icon.jpg -DOUTPUT_DIR=${CMAKE_BINARY_DIR}/Binaries/hpak
+            -P "${CMAKE_SOURCE_DIR}/CMake/HpakPackage.cmake"
+    COMMENT "Writing hpak package metadata"
+    VERBATIM)
+endif()

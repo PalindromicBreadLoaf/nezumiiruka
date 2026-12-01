@@ -279,17 +279,21 @@ int main(int argc, char* argv[])
   });
 
   UpdaterSwitch::SetExecutablePath(argc > 0 && argv[0] != nullptr ? argv[0] : "");
+#ifndef __SWITCH2__
   if (UpdaterSwitch::ApplyPendingUpdate() && UpdaterSwitch::CanRelaunch())
   {
     UpdaterSwitch::QueueRelaunch();
     return 0;
   }
+#endif
 
   const bool have_romfs = R_SUCCEEDED(romfsInit());
   Common::ScopeGuard romfs_guard([have_romfs] {
     if (have_romfs)
       romfsExit();
+#ifndef __SWITCH2__
     UpdaterSwitch::ApplyPendingUpdate();
+#endif
   });
 
   PadState pad;
