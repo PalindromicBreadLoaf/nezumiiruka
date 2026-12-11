@@ -259,18 +259,40 @@ void MigrateLegacyUserDirectory()
 }
 }  // namespace
 
+
+static void startupTrace(const char* message)
+{
+    FILE* file = fopen(
+        "sdmc:/nezumiiruka-startup-v3.txt", "a");
+
+    if (!file)
+        return;
+
+    fprintf(file, "%s\n", message);
+    fflush(file);
+    fclose(file);
+}
+
 int main(int argc, char* argv[])
 {
-  Common::HorizonFastmem::ReserveArenaAddressSpace();
+  startupTrace("01: Entered main");
 
+  startupTrace("BEFORE: Reserve address space");
+  Common::HorizonFastmem::ReserveArenaAddressSpace();
+  startupTrace("AFTER: Reserve address space");
+
+  startupTrace("BEFORE: Applet initialization");
   appletLockExit();
+  startupTrace("AFTER: Applet initialization");
   appletHook(&s_exit_hook, OnAppletHook, nullptr);
   Common::ScopeGuard exit_lock_guard([] {
     appletUnhook(&s_exit_hook);
     appletUnlockExit();
   });
 
+  startupTrace("BEFORE: Socket initialization");
   const bool have_socket = R_SUCCEEDED(socketInitializeDefault());
+  startupTrace("AFTER: Socket initialization");
   if (have_socket)
     RedirectStdioToNxlink();
   Common::ScopeGuard socket_guard([have_socket] {
@@ -287,7 +309,9 @@ int main(int argc, char* argv[])
   }
 #endif
 
+  startupTrace("BEFORE: RomFS initialization");
   const bool have_romfs = R_SUCCEEDED(romfsInit());
+  startupTrace("AFTER: RomFS initialization");
   Common::ScopeGuard romfs_guard([have_romfs] {
     if (have_romfs)
       romfsExit();
@@ -300,24 +324,44 @@ int main(int argc, char* argv[])
 
   std::printf("nezumiiruka %s\n", Common::GetScmDescStr().c_str());
 
+  startupTrace("BEFORE: Directory migration");
   MigrateLegacyUserDirectory();
+  startupTrace("AFTER: Directory migration");
   UICommon::SetUserDirectory("");
+  startupTrace("BEFORE: Create directories");
   UICommon::CreateDirectories();
+  startupTrace("AFTER: Create directories");
+  startupTrace("BEFORE: UI initialization");
   UICommon::Init();
+  startupTrace("AFTER: UI initialization");
   Common::ScopeGuard ui_common_guard([] { UICommon::Shutdown(); });
 
+  startupTrace("BEFORE: Apply settings");
   SwitchSettings::ApplyDefaults();
+  startupTrace("AFTER: Apply settings");
+  startupTrace("BEFORE: Controller presets");
   ControllerProfiles::WritePresets();
+  startupTrace("AFTER: Controller presets");
 #ifdef HAS_LIBMGBA
+  startupTrace("BEFORE: GBA overlay callback");
   VideoCommon::OnScreenUI::SetHostUIReleaseCallback(GBAOverlay::ReleaseTextures);
+  startupTrace("AFTER: GBA overlay callback");
 #endif
+  startupTrace("BEFORE: Game directories");
   for (const std::string& directory : SwitchSettings::GetGameDirectories())
     File::CreateFullPath(directory);
+  startupTrace("AFTER: Game directories");
+  startupTrace("BEFORE: Riivolution directory");
   File::CreateFullPath(RiivolutionSwitch::GetPatchDirectory());
+  startupTrace("AFTER: Riivolution directory");
 
-  LogHostEnvironment();
+  startupTrace("BEFORE: Host environment");
+  startupTrace("SKIP: Host environment diagnostics");
+  startupTrace("AFTER: Host environment");
 
+  startupTrace("BEFORE: USB initialization");
   UsbStorage::Init();
+  startupTrace("AFTER: USB initialization");
   Common::ScopeGuard usb_storage_guard([] { UsbStorage::Shutdown(); });
 
 #ifdef USE_RETRO_ACHIEVEMENTS
@@ -338,7 +382,9 @@ int main(int argc, char* argv[])
   Common::PinCurrentThreadToRole(Common::ThreadCoreRole::Host);
 
   // Reserved once for the whole session. Both JitArm64 and VertexLoaderARM64 carve out of this.
+  startupTrace("BEFORE: Host memory initialization");
   Common::HostCodeMemory::Init();
+  startupTrace("AFTER: Host memory initialization");
   Common::ScopeGuard host_code_guard([] { Common::HostCodeMemory::Shutdown(); });
 
   Shell::BootRequest pending;
