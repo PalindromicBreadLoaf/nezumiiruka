@@ -1,0 +1,26 @@
+diff --git a/library/lib/core/view.cpp b/library/lib/core/view.cpp
+index 7efc458..d0a3040 100644
+--- a/library/lib/core/view.cpp
++++ b/library/lib/core/view.cpp
+@@ -1904,7 +1904,7 @@ View* View::createFromXMLElement(tinyxml2::XMLElement* element)
+     // make a class inheriting brls::Box and use the inflateFromXML* methods.
+     if (viewName == "brls:View")
+     {
+-        const tinyxml2::XMLAttribute* xmlAttribute = element->FindAttribute("xml");
++        const tinyxml2::XMLAttribute* xmlAttribute = static_cast<const tinyxml2::XMLElement*>(element)->FindAttribute("xml");
+ 
+         if (xmlAttribute)
+         {
+diff --git a/library/lib/views/tab_frame.cpp b/library/lib/views/tab_frame.cpp
+index 2c0eec8..bd81b6f 100644
+--- a/library/lib/views/tab_frame.cpp
++++ b/library/lib/views/tab_frame.cpp
+@@ -107,7 +107,7 @@ void TabFrame::handleXMLElement(tinyxml2::XMLElement* element)
+ 
+     if (name == "brls:Tab")
+     {
+-        const tinyxml2::XMLAttribute* labelAttribute = element->FindAttribute("label");
++        const tinyxml2::XMLAttribute* labelAttribute = static_cast<const tinyxml2::XMLElement*>(element)->FindAttribute("label");
+ 
+         if (!labelAttribute)
+             fatal("\"label\" attribute missing from \"" + name + "\" tab");

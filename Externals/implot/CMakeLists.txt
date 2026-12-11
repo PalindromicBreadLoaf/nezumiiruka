@@ -23,7 +23,7 @@ target_link_libraries(implot
 # https://github.com/epezent/implot/pull/565
 target_compile_options(implot PRIVATE
   $<$<CXX_COMPILER_ID:MSVC>:/FI${CMAKE_CURRENT_SOURCE_DIR}/implot_isnan_fix.h>
-  $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-include ${CMAKE_CURRENT_SOURCE_DIR}/implot_isnan_fix.h>
+  "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/implot_isnan_fix.h>"
 )
 
 if(NEZUMIIRUKA)
